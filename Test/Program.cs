@@ -1,41 +1,36 @@
-var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+int Control(int altitude)
 {
-    app.MapOpenApi();
+    int thruster;
+
+    if (altitude > 100)
+    {
+        thruster = 0; // thruster off
+    }
+    else if (altitude > 0)
+    {
+        thruster = 1; // thruster on
+    }
+    else
+    {
+        thruster = 0; // thruster off
+    }
+
+    return thruster;
 }
 
-app.UseHttpsRedirection();
 
-var summaries = new[]
+void Test(int altitude)
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
-
-app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    int thruster = Control(altitude);
+    bool behaviorCorrect = (altitude > 100 && thruster == 0) ||
+                           (altitude <= 100 && altitude > 0 && thruster == 1) ||
+                           (altitude <= 0 && thruster == 0);
+    var behaviorCorrectIcon = behaviorCorrect ? "✅" : "❌";
+    Console.WriteLine($"For altitude {altitude}, your thruster is {thruster} |{behaviorCorrectIcon}|");
 }
+
+Test(150);
+Test(100);
+Test(50);
+Test(0);
+Test(-1);
